@@ -46,10 +46,10 @@ class Quarkus1to113MigrationTest implements RewriteTest {
             """
               import io.smallrye.mutiny.Multi;
               import io.smallrye.mutiny.Uni;
-                      
+
               import java.util.List;
               import java.time.Duration;
-                      
+
               class Test {
                   public static Multi<String> greetings(int count, String name) {
                       return Multi.createFrom().ticks().every(Duration.ofMillis(1))
@@ -58,7 +58,7 @@ class Quarkus1to113MigrationTest implements RewriteTest {
                               .transform()
                               .byTakingFirstItems(count);
                   }
-                      
+
                   public static Uni<List<String>> collectItems(int count, String name) {
                       Multi<String> multi = greetings(count, name);
                       Uni<List<String>> uni = multi
@@ -195,7 +195,7 @@ class Quarkus1to113MigrationTest implements RewriteTest {
               java(
                 """
                   import io.smallrye.mutiny.Uni;
-                                 
+
                   class Test {
                       public static Uni<String> method(Uni<String> uni) {
                           return uni.onItem().ifNotNull().apply(String::toUpperCase);
