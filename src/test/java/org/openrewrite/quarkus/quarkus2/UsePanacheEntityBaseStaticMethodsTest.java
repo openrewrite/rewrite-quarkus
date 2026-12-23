@@ -37,7 +37,7 @@ class UsePanacheEntityBaseStaticMethodsTest implements RewriteTest {
             .dependsOn(
               """
                 package org.openrewrite.example;
-                            
+
                 import io.quarkus.hibernate.orm.panache.PanacheEntity;
 
                 /**
