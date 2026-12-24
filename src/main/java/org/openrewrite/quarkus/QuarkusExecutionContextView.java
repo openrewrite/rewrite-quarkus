@@ -80,7 +80,7 @@ public class QuarkusExecutionContextView extends DelegatingExecutionContext {
             expressions = getDefaultApplicationConfigurationPaths();
         }
         for (String filePattern : expressions) {
-            if (FileSystems.getDefault().getPathMatcher("glob:" + filePattern).matches(((SourceFile)tree).getSourcePath())) {
+            if (FileSystems.getDefault().getPathMatcher("glob:" + filePattern).matches(((SourceFile) tree).getSourcePath())) {
                 return true;
             }
         }

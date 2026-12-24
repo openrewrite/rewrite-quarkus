@@ -51,13 +51,13 @@ public class UseIdentifierOnDefaultKafkaBroker extends Recipe {
                 a = JavaTemplate.builder("@Identifier(\"default-kafka-broker\")")
                         .javaParser(JavaParser.fromJavaVersion()
                                 .dependsOn(singletonList(
-                                                Parser.Input.fromString(
-                                                        "package io.smallrye.common.annotation;\n" +
+                                        Parser.Input.fromString(
+                                                "package io.smallrye.common.annotation;\n" +
                                                         "public interface Identifier {\n" +
                                                         "    String value();\n" +
                                                         "}"
-                                                )
                                         )
+                                )
                                 ))
                         .imports("io.smallrye.common.annotation.Identifier")
                         .build().apply(getCursor(), a.getCoordinates().replace());

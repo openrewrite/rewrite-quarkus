@@ -57,19 +57,19 @@ public class UseReactivePanacheMongoEntityBaseUniT extends Recipe {
                 JavaParser.fromJavaVersion().dependsOn(
                         Stream.of(
                                 Parser.Input.fromString("" +
-                                                        "package io.smallrye.mutiny;" +
-                                                        "public interface Uni<T> {" +
-                                                        "    Uni<Void> replaceWithVoid() {};" +
-                                                        "}"
+                                        "package io.smallrye.mutiny;" +
+                                        "public interface Uni<T> {" +
+                                        "    Uni<Void> replaceWithVoid() {};" +
+                                        "}"
                                 ),
                                 Parser.Input.fromString("" +
-                                                        "package io.quarkus.mongodb.panache.reactive;" +
-                                                        "import io.smallrye.mutiny.Uni;" +
-                                                        "public abstract class ReactivePanacheMongoEntityBase {" +
-                                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> persist() {};" +
-                                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> update() {};" +
-                                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> persistOrUpdate() {};" +
-                                                        "}"
+                                        "package io.quarkus.mongodb.panache.reactive;" +
+                                        "import io.smallrye.mutiny.Uni;" +
+                                        "public abstract class ReactivePanacheMongoEntityBase {" +
+                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> persist() {};" +
+                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> update() {};" +
+                                        "    public <T extends ReactivePanacheMongoEntityBase> Uni<T> persistOrUpdate() {};" +
+                                        "}"
                                 )
                         ).collect(toList())
                 );
@@ -93,24 +93,24 @@ public class UseReactivePanacheMongoEntityBaseUniT extends Recipe {
                     mi = JavaTemplate.builder("#{any(io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase)}.persist().replaceWithVoid()")
                             .javaParser(parser)
                             .build().apply(new Cursor(getCursor().getParent(), mi),
-                                    mi.getCoordinates().replace(),
-                                    mi.getSelect());
+                            mi.getCoordinates().replace(),
+                            mi.getSelect());
                 }
             } else if (UPDATE_MATCHER.matches(mi)) {
                 if (hasVoidParameterization(mi)) {
                     mi = JavaTemplate.builder("#{any(io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase)}.update().replaceWithVoid()")
                             .javaParser(parser)
                             .build().apply(new Cursor(getCursor().getParent(), mi),
-                                    mi.getCoordinates().replace(),
-                                    mi.getSelect());
+                            mi.getCoordinates().replace(),
+                            mi.getSelect());
                 }
             } else if (PERSIST_OR_UPDATE_MATCHER.matches(mi)) {
                 if (hasVoidParameterization(mi)) {
                     mi = JavaTemplate.builder("#{any(io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase)}.persistOrUpdate().replaceWithVoid()")
                             .javaParser(parser)
                             .build().apply(new Cursor(getCursor().getParent(), mi),
-                                    mi.getCoordinates().replace(),
-                                    mi.getSelect());
+                            mi.getCoordinates().replace(),
+                            mi.getSelect());
                 }
             }
 

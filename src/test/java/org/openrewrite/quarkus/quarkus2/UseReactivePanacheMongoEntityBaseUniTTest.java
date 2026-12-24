@@ -30,56 +30,56 @@ class UseReactivePanacheMongoEntityBaseUniTTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-                "quarkus-mongodb-panache-1",
-                "quarkus-mongodb-panache-common-1",
-                "mutiny-0",
-                "jakarta.persistence-api-2",
-                "reactive-streams-1")
-          )
-          .recipe(new UseReactivePanacheMongoEntityBaseUniT());
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "quarkus-mongodb-panache-1",
+                        "quarkus-mongodb-panache-common-1",
+                        "mutiny-0",
+                        "jakarta.persistence-api-2",
+                        "reactive-streams-1")
+        )
+        .recipe(new UseReactivePanacheMongoEntityBaseUniT());
     }
 
     @DocumentExample
     @Test
     void replaceWithVoid() {
         rewriteRun(
-          // the classpath has Quarkus 1's Panache, whose persist() returns Uni<Void>, and the recipe writes Quarkus 2's
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder()
-            .parserTypedTrees(ParserTypes.Erasure).build()),
-          java(
-            """
-              package org.openrewrite.example;
+                // the classpath has Quarkus 1's Panache, whose persist() returns Uni<Void>, and the recipe writes Quarkus 2's
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder()
+                        .parserTypedTrees(ParserTypes.Erasure).build()),
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
-              import io.smallrye.mutiny.Uni;
+                                import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
+                                import io.smallrye.mutiny.Uni;
 
-              class Test {
-                  public static <T extends ReactivePanacheMongoEntityBase> void method(T example) {
-                      example.persist().await().indefinitely();
-                      Uni<Void> e0 = example.persist();
-                      Uni<Void> e1 = example.update();
-                      Uni<Void> e2 = example.persistOrUpdate();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class Test {
+                                    public static <T extends ReactivePanacheMongoEntityBase> void method(T example) {
+                                        example.persist().await().indefinitely();
+                                        Uni<Void> e0 = example.persist();
+                                        Uni<Void> e1 = example.update();
+                                        Uni<Void> e2 = example.persistOrUpdate();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
-              import io.smallrye.mutiny.Uni;
+                                import io.quarkus.mongodb.panache.reactive.ReactivePanacheMongoEntityBase;
+                                import io.smallrye.mutiny.Uni;
 
-              class Test {
-                  public static <T extends ReactivePanacheMongoEntityBase> void method(T example) {
-                      example.persist().replaceWithVoid().await().indefinitely();
-                      Uni<Void> e0 = example.persist().replaceWithVoid();
-                      Uni<Void> e1 = example.update().replaceWithVoid();
-                      Uni<Void> e2 = example.persistOrUpdate().replaceWithVoid();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static <T extends ReactivePanacheMongoEntityBase> void method(T example) {
+                                        example.persist().replaceWithVoid().await().indefinitely();
+                                        Uni<Void> e0 = example.persist().replaceWithVoid();
+                                        Uni<Void> e1 = example.update().replaceWithVoid();
+                                        Uni<Void> e2 = example.persistOrUpdate().replaceWithVoid();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

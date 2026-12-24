@@ -31,23 +31,23 @@ class ChangeQuarkusPropertyKeyTest {
     class Properties implements RewriteTest {
         @Language("properties")
         private final String sourceProperties = """
-          quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
-          %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-          %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
+                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-          quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
-          %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-          %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-          """;
+                quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
+                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                """;
 
         @Test
         void noChangesIfKeyNotFound() {
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.foo",
-                "quarkus\\.bar",
-                null, null, null)),
-              properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.foo",
+                            "quarkus\\.bar",
+                            null, null, null)),
+                    properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -55,21 +55,21 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnDefaultProfileOnly() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-              """;
+                    quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, false, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, false, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -77,23 +77,23 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnlyOnSpecificProfile() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-              %prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
-              %prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
-              %staging.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-              %staging.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                    %prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
+                    %prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
+                    %staging.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                    %staging.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-              """;
+                    quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                "prod", false, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            "prod", false, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -101,21 +101,21 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnAllProfiles() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
-              """;
+                    quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, true, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, true, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -123,21 +123,21 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnAllProfilesBecauseDefault() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
-              """;
+                    quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, null, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, null, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -145,21 +145,21 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnCustomPath() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-              """;
+                    quarkus.hibernate-search-orm."unitname".indexing.plan.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, false, List.of("**/custom.{properties,yaml,yml}"))),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/custom.properties"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, false, List.of("**/custom.{properties,yaml,yml}"))),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/custom.properties"))
             );
         }
     }
@@ -168,45 +168,45 @@ class ChangeQuarkusPropertyKeyTest {
     class Yaml implements RewriteTest {
         @Language("yml")
         private final String sourceYaml = """
-          quarkus:
-            hibernate-search-orm:
-              automatic-indexing:
-                synchronization:
-                  strategy: read-sync
-              unitname:
-                automatic-indexing:
-                  synchronization:
-                    strategy: read-sync
-          '%dev':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: sync
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: sync
-          '%staging,prod':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: async
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: async
-          """;
+                quarkus:
+                  hibernate-search-orm:
+                    automatic-indexing:
+                      synchronization:
+                        strategy: read-sync
+                    unitname:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: read-sync
+                '%dev':
+                  quarkus:
+                    hibernate-search-orm:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: sync
+                      unitname:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: sync
+                '%staging,prod':
+                  quarkus:
+                    hibernate-search-orm:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: async
+                      unitname:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: async
+                """;
 
         @Test
         void noChangesIfKeyNotFound() {
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.foo",
-                "quarkus\\.bar",
-                null, null, null)),
-              yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.foo",
+                            "quarkus\\.bar",
+                            null, null, null)),
+                    yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
@@ -214,100 +214,100 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnDefaultProfileOnly() {
             @Language("yml")
             var after = """
-              quarkus:
-                hibernate-search-orm:
-                  indexing:
-                    plan:
-                      synchronization:
-                        strategy: read-sync
-                  unitname:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: read-sync
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: sync
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: sync
-              '%staging,prod':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: async
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: async
-              """;
+                    quarkus:
+                      hibernate-search-orm:
+                        indexing:
+                          plan:
+                            synchronization:
+                              strategy: read-sync
+                        unitname:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: sync
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: sync
+                    '%staging,prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: async
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, false, null)),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, false, null)),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void changeKeyOnlyOnSpecificProfile() {
             @Language("yml") var after = """
-              quarkus:
-                hibernate-search-orm:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: read-sync
-                  unitname:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: read-sync
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: sync
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: sync
-              '%prod':
-                quarkus:
-                  hibernate-search-orm:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: async
-                    unitname:
-                      indexing:
-                        plan:
+                    quarkus:
+                      hibernate-search-orm:
+                        automatic-indexing:
                           synchronization:
-                            strategy: async
-              '%staging':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: async
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: async
-              """;
+                            strategy: read-sync
+                        unitname:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: sync
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: sync
+                    '%prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: async
+                          unitname:
+                            indexing:
+                              plan:
+                                synchronization:
+                                  strategy: async
+                    '%staging':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: async
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                "prod", false, null)),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            "prod", false, null)),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
@@ -315,49 +315,49 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnAllProfiles() {
             @Language("yml")
             var after = """
-              quarkus:
-                hibernate-search-orm:
-                  indexing:
-                    plan:
-                      synchronization:
-                        strategy: read-sync
-                  unitname:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: read-sync
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: sync
-                    unitname:
-                      indexing:
-                        plan:
-                          synchronization:
-                            strategy: sync
-              '%staging,prod':
-                quarkus:
-                  hibernate-search-orm:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: async
-                    unitname:
-                      indexing:
-                        plan:
-                          synchronization:
-                            strategy: async
-              """;
+                    quarkus:
+                      hibernate-search-orm:
+                        indexing:
+                          plan:
+                            synchronization:
+                              strategy: read-sync
+                        unitname:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: sync
+                          unitname:
+                            indexing:
+                              plan:
+                                synchronization:
+                                  strategy: sync
+                    '%staging,prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: async
+                          unitname:
+                            indexing:
+                              plan:
+                                synchronization:
+                                  strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, true, null)),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, true, null)),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
@@ -365,49 +365,49 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyOnCustomPath() {
             @Language("yml")
             var after = """
-              quarkus:
-                hibernate-search-orm:
-                  indexing:
-                    plan:
-                      synchronization:
-                        strategy: read-sync
-                  unitname:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: read-sync
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: sync
-                    unitname:
-                      indexing:
-                        plan:
-                          synchronization:
-                            strategy: sync
-              '%staging,prod':
-                quarkus:
-                  hibernate-search-orm:
-                    indexing:
-                      plan:
-                        synchronization:
-                          strategy: async
-                    unitname:
-                      indexing:
-                        plan:
-                          synchronization:
-                            strategy: async
-              """;
+                    quarkus:
+                      hibernate-search-orm:
+                        indexing:
+                          plan:
+                            synchronization:
+                              strategy: read-sync
+                        unitname:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: sync
+                          unitname:
+                            indexing:
+                              plan:
+                                synchronization:
+                                  strategy: sync
+                    '%staging,prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          indexing:
+                            plan:
+                              synchronization:
+                                strategy: async
+                          unitname:
+                            indexing:
+                              plan:
+                                synchronization:
+                                  strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
-                null, true, List.of("**/custom.{properties,yaml,yml}"))),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/custom.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "quarkus.hibernate-search-orm$1.indexing.plan.synchronization.strategy",
+                            null, true, List.of("**/custom.{properties,yaml,yml}"))),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/custom.yaml"))
             );
         }
 
@@ -415,43 +415,43 @@ class ChangeQuarkusPropertyKeyTest {
         void changeKeyWithQueryEndingInWildcard() {
             @Language("yml")
             var after = """
-              quarkus:
-                hoobernate-search-orm:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: read-sync
-                  unitname:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: read-sync
-              '%dev':
-                quarkus:
-                  hoobernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: sync
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: sync
-              '%staging,prod':
-                quarkus:
-                  hoobernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: async
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: async
-              """;
+                    quarkus:
+                      hoobernate-search-orm:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: read-sync
+                        unitname:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hoobernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: sync
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: sync
+                    '%staging,prod':
+                      quarkus:
+                        hoobernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: async
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyKey(
-                "quarkus\\.hibernate-search-orm(.*)",
-                "quarkus.hoobernate-search-orm$1",
-                null, true, List.of("**/custom.{properties,yaml,yml}"))),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/custom.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyKey(
+                            "quarkus\\.hibernate-search-orm(.*)",
+                            "quarkus.hoobernate-search-orm$1",
+                            null, true, List.of("**/custom.{properties,yaml,yml}"))),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/custom.yaml"))
             );
         }
     }

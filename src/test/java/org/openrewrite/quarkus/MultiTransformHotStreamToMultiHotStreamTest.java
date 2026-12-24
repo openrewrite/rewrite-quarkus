@@ -28,47 +28,47 @@ class MultiTransformHotStreamToMultiHotStreamTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "mutiny-0", "reactive-streams-1")
-          )
-          .recipe(new MultiTransformHotStreamToMultiHotStream());
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(), "mutiny-0", "reactive-streams-1")
+        )
+        .recipe(new MultiTransformHotStreamToMultiHotStream());
     }
 
     @DocumentExample
     @Test
     void replaceTransform() {
         rewriteRun(
-          java(
-            """
-              import io.smallrye.mutiny.Multi;
-              import io.smallrye.mutiny.groups.MultiCollect;
+                java(
+                        """
+                                import io.smallrye.mutiny.Multi;
+                                import io.smallrye.mutiny.groups.MultiCollect;
 
-              import java.time.Duration;
+                                import java.time.Duration;
 
-              class Test {
-                  public static MultiCollect<Long> hotStreamGreetings(int count, String name) {
-                      return Multi.createFrom().ticks().every(Duration.ofMillis(1))
-                              .transform()
-                              .toHotStream()
-                              .collect();
-                  }
-              }
-              """,
-            """
-              import io.smallrye.mutiny.Multi;
-              import io.smallrye.mutiny.groups.MultiCollect;
+                                class Test {
+                                    public static MultiCollect<Long> hotStreamGreetings(int count, String name) {
+                                        return Multi.createFrom().ticks().every(Duration.ofMillis(1))
+                                                .transform()
+                                                .toHotStream()
+                                                .collect();
+                                    }
+                                }
+                                """,
+                        """
+                                import io.smallrye.mutiny.Multi;
+                                import io.smallrye.mutiny.groups.MultiCollect;
 
-              import java.time.Duration;
+                                import java.time.Duration;
 
-              class Test {
-                  public static MultiCollect<Long> hotStreamGreetings(int count, String name) {
-                      return Multi.createFrom().ticks().every(Duration.ofMillis(1))
-                              .toHotStream()
-                              .collect();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static MultiCollect<Long> hotStreamGreetings(int count, String name) {
+                                        return Multi.createFrom().ticks().every(Duration.ofMillis(1))
+                                                .toHotStream()
+                                                .collect();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

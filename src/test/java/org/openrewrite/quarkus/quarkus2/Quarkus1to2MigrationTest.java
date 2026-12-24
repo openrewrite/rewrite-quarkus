@@ -29,62 +29,62 @@ class Quarkus1to2MigrationTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-              "quarkus-qute",
-              "qute-core",
-              "mongodb-driver-core",
-              "quarkus-mongodb-client",
-              "mongodb-driver-sync"
-            )
-            .dependsOn(
-              """
-                package javax.inject;
-                public @interface Inject {
-                }
-                """
-            )
-          )
-          .recipeFromResource("/META-INF/rewrite/quarkus.yml", "org.openrewrite.quarkus.quarkus2.Quarkus1to2Migration");
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "quarkus-qute",
+                        "qute-core",
+                        "mongodb-driver-core",
+                        "quarkus-mongodb-client",
+                        "mongodb-driver-sync"
+                )
+                .dependsOn(
+                        """
+                                package javax.inject;
+                                public @interface Inject {
+                                }
+                                """
+                )
+        )
+        .recipeFromResource("/META-INF/rewrite/quarkus.yml", "org.openrewrite.quarkus.quarkus2.Quarkus1to2Migration");
     }
 
     @DocumentExample
     @Test
     void quteResourcePathToLocation() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.quarkus.qute.api.ResourcePath;
-              import io.quarkus.qute.Template;
+                //language=java
+                java(
+                        """
+                                import io.quarkus.qute.api.ResourcePath;
+                                import io.quarkus.qute.Template;
 
-              class ReportGenerator {
-                  @ResourcePath("reports/v1/report_01")
-                  Template report;
+                                class ReportGenerator {
+                                    @ResourcePath("reports/v1/report_01")
+                                    Template report;
 
-                  void generate() {
-                      String result = report
-                              .data("samples", new Object())
-                              .render();
-                  }
-              }
-              """,
-            """
-              import io.quarkus.qute.Location;
-              import io.quarkus.qute.Template;
+                                    void generate() {
+                                        String result = report
+                                                .data("samples", new Object())
+                                                .render();
+                                    }
+                                }
+                                """,
+                        """
+                                import io.quarkus.qute.Location;
+                                import io.quarkus.qute.Template;
 
-              class ReportGenerator {
-                  @Location("reports/v1/report_01")
-                  Template report;
+                                class ReportGenerator {
+                                    @Location("reports/v1/report_01")
+                                    Template report;
 
-                  void generate() {
-                      String result = report
-                              .data("samples", new Object())
-                              .render();
-                  }
-              }
-              """
-          )
+                                    void generate() {
+                                        String result = report
+                                                .data("samples", new Object())
+                                                .render();
+                                    }
+                                }
+                                """
+                )
         );
     }
 
@@ -92,27 +92,27 @@ class Quarkus1to2MigrationTest implements RewriteTest {
     @Test
     void changeQuteCheckedTemplate() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import io.quarkus.qute.TemplateInstance;
-              import io.quarkus.qute.api.CheckedTemplate;
+                //language=java
+                java(
+                        """
+                                import io.quarkus.qute.TemplateInstance;
+                                import io.quarkus.qute.api.CheckedTemplate;
 
-              @CheckedTemplate
-              class Templates {
-                  public static native TemplateInstance hello(String name);
-              }
-              """,
-            """
-              import io.quarkus.qute.CheckedTemplate;
-              import io.quarkus.qute.TemplateInstance;
+                                @CheckedTemplate
+                                class Templates {
+                                    public static native TemplateInstance hello(String name);
+                                }
+                                """,
+                        """
+                                import io.quarkus.qute.CheckedTemplate;
+                                import io.quarkus.qute.TemplateInstance;
 
-              @CheckedTemplate
-              class Templates {
-                  public static native TemplateInstance hello(String name);
-              }
-              """
-          )
+                                @CheckedTemplate
+                                class Templates {
+                                    public static native TemplateInstance hello(String name);
+                                }
+                                """
+                )
         );
     }
 
@@ -120,33 +120,33 @@ class Quarkus1to2MigrationTest implements RewriteTest {
     @Test
     void migrateQuarkusMongoClientName() {
         rewriteRun(
-          //language=java
-          java(
-            """
-              import com.mongodb.client.MongoClient;
-              import io.quarkus.mongodb.runtime.MongoClientName;
+                //language=java
+                java(
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import io.quarkus.mongodb.runtime.MongoClientName;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class MongoStore {
-                  @Inject
-                  @MongoClientName("clientName")
-                  MongoClient mongoClient;
-              }
-              """,
-            """
-              import com.mongodb.client.MongoClient;
-              import io.quarkus.mongodb.MongoClientName;
+                                class MongoStore {
+                                    @Inject
+                                    @MongoClientName("clientName")
+                                    MongoClient mongoClient;
+                                }
+                                """,
+                        """
+                                import com.mongodb.client.MongoClient;
+                                import io.quarkus.mongodb.MongoClientName;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class MongoStore {
-                  @Inject
-                  @MongoClientName("clientName")
-                  MongoClient mongoClient;
-              }
-              """
-          )
+                                class MongoStore {
+                                    @Inject
+                                    @MongoClientName("clientName")
+                                    MongoClient mongoClient;
+                                }
+                                """
+                )
         );
     }
 
@@ -154,84 +154,84 @@ class Quarkus1to2MigrationTest implements RewriteTest {
     @Test
     void upgradeQuarkusUniverseBom() {
         rewriteRun(
-          //language=XML
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>org.openrewrite.example</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>io.quarkus</groupId>
-                      <artifactId>quarkus-bom</artifactId>
-                      <version>1.13.7.Final</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <groupId>org.openrewrite.example</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-                <dependencyManagement>
-                  <dependencies>
-                    <dependency>
-                      <groupId>io.quarkus</groupId>
-                      <artifactId>quarkus-bom</artifactId>
-                      <version>2.16.12.Final</version>
-                      <type>pom</type>
-                      <scope>import</scope>
-                    </dependency>
-                  </dependencies>
-                </dependencyManagement>
-              </project>
-              """
-          )
+                //language=XML
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>org.openrewrite.example</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>io.quarkus</groupId>
+                                        <artifactId>quarkus-bom</artifactId>
+                                        <version>1.13.7.Final</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <groupId>org.openrewrite.example</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                  <dependencyManagement>
+                                    <dependencies>
+                                      <dependency>
+                                        <groupId>io.quarkus</groupId>
+                                        <artifactId>quarkus-bom</artifactId>
+                                        <version>2.16.12.Final</version>
+                                        <type>pom</type>
+                                        <scope>import</scope>
+                                      </dependency>
+                                    </dependencies>
+                                  </dependencyManagement>
+                                </project>
+                                """
+                )
         );
     }
 
     @Test
     void upgradeQuarkusUniverseParent() {
         rewriteRun(
-          //language=XML
-          pomXml(
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <parent>
-                  <groupId>io.quarkus</groupId>
-                  <artifactId>quarkus-universe-bom</artifactId>
-                  <version>1.13.7.Final</version>
-                  <relativePath />
-                </parent>
-                <groupId>org.openrewrite.example</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-              </project>
-              """,
-            """
-              <project>
-                <modelVersion>4.0.0</modelVersion>
-                <parent>
-                  <groupId>io.quarkus</groupId>
-                  <artifactId>quarkus-universe-bom</artifactId>
-                  <version>2.16.12.Final</version>
-                  <relativePath />
-                </parent>
-                <groupId>org.openrewrite.example</groupId>
-                <artifactId>my-app</artifactId>
-                <version>1</version>
-              </project>
-              """
-          )
+                //language=XML
+                pomXml(
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <parent>
+                                    <groupId>io.quarkus</groupId>
+                                    <artifactId>quarkus-universe-bom</artifactId>
+                                    <version>1.13.7.Final</version>
+                                    <relativePath />
+                                  </parent>
+                                  <groupId>org.openrewrite.example</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                </project>
+                                """,
+                        """
+                                <project>
+                                  <modelVersion>4.0.0</modelVersion>
+                                  <parent>
+                                    <groupId>io.quarkus</groupId>
+                                    <artifactId>quarkus-universe-bom</artifactId>
+                                    <version>2.16.12.Final</version>
+                                    <relativePath />
+                                  </parent>
+                                  <groupId>org.openrewrite.example</groupId>
+                                  <artifactId>my-app</artifactId>
+                                  <version>1</version>
+                                </project>
+                                """
+                )
         );
     }
 }

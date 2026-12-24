@@ -35,60 +35,60 @@ class UpgradeQuarkusVersionTest implements RewriteTest {
     @Test
     void upgradeMavenPlatformBomAndPlugin() {
         rewriteRun(
-          //language=xml
-          pomXml(
-            """
-              <project>
-                  <modelVersion>4.0.0</modelVersion>
-                  <groupId>com.example</groupId>
-                  <artifactId>app</artifactId>
-                  <version>1.0</version>
-                  <properties>
-                      <quarkus.platform.version>3.15.1</quarkus.platform.version>
-                  </properties>
-                  <dependencyManagement>
-                      <dependencies>
-                          <dependency>
-                              <groupId>io.quarkus.platform</groupId>
-                              <artifactId>quarkus-bom</artifactId>
-                              <version>${quarkus.platform.version}</version>
-                              <type>pom</type>
-                              <scope>import</scope>
-                          </dependency>
-                      </dependencies>
-                  </dependencyManagement>
-                  <build>
-                      <plugins>
-                          <plugin>
-                              <groupId>io.quarkus.platform</groupId>
-                              <artifactId>quarkus-maven-plugin</artifactId>
-                              <version>${quarkus.platform.version}</version>
-                          </plugin>
-                      </plugins>
-                  </build>
-              </project>
-              """,
-            spec -> spec.after(pom -> assertThat(pom)
-              .containsPattern("<quarkus.platform.version>3\\.20\\.\\d+(\\.\\d+)?</quarkus.platform.version>")
-              .actual())
-          )
+                //language=xml
+                pomXml(
+                        """
+                                <project>
+                                    <modelVersion>4.0.0</modelVersion>
+                                    <groupId>com.example</groupId>
+                                    <artifactId>app</artifactId>
+                                    <version>1.0</version>
+                                    <properties>
+                                        <quarkus.platform.version>3.15.1</quarkus.platform.version>
+                                    </properties>
+                                    <dependencyManagement>
+                                        <dependencies>
+                                            <dependency>
+                                                <groupId>io.quarkus.platform</groupId>
+                                                <artifactId>quarkus-bom</artifactId>
+                                                <version>${quarkus.platform.version}</version>
+                                                <type>pom</type>
+                                                <scope>import</scope>
+                                            </dependency>
+                                        </dependencies>
+                                    </dependencyManagement>
+                                    <build>
+                                        <plugins>
+                                            <plugin>
+                                                <groupId>io.quarkus.platform</groupId>
+                                                <artifactId>quarkus-maven-plugin</artifactId>
+                                                <version>${quarkus.platform.version}</version>
+                                            </plugin>
+                                        </plugins>
+                                    </build>
+                                </project>
+                                """,
+                        spec -> spec.after(pom -> assertThat(pom)
+                                .containsPattern("<quarkus.platform.version>3\\.20\\.\\d+(\\.\\d+)?</quarkus.platform.version>")
+                                .actual())
+                )
         );
     }
 
     @Test
     void upgradeGradleProjectTemplateProperties() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              quarkusPluginVersion=3.15.1
-              quarkusPlatformVersion=3.15.1
-              """,
-            spec -> spec.path("gradle.properties").after(after -> assertThat(after)
-              .containsPattern("quarkusPluginVersion=3\\.20\\.\\d+(\\.\\d+)?")
-              .containsPattern("quarkusPlatformVersion=3\\.20\\.\\d+(\\.\\d+)?")
-              .actual())
-          )
+                //language=properties
+                properties(
+                        """
+                                quarkusPluginVersion=3.15.1
+                                quarkusPlatformVersion=3.15.1
+                                """,
+                        spec -> spec.path("gradle.properties").after(after -> assertThat(after)
+                                .containsPattern("quarkusPluginVersion=3\\.20\\.\\d+(\\.\\d+)?")
+                                .containsPattern("quarkusPlatformVersion=3\\.20\\.\\d+(\\.\\d+)?")
+                                .actual())
+                )
         );
     }
 }

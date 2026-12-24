@@ -27,9 +27,9 @@ class Quarkus1to2MigrationPropertiesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.quarkus.quarkus2")
-          .build()
-          .activateRecipes("org.openrewrite.quarkus.quarkus2.Quarkus1to2Migration")
+                .scanRuntimeClasspath("org.openrewrite.quarkus.quarkus2")
+                .build()
+                .activateRecipes("org.openrewrite.quarkus.quarkus2.Quarkus1to2Migration")
         );
     }
 
@@ -37,46 +37,46 @@ class Quarkus1to2MigrationPropertiesTest implements RewriteTest {
     @Test
     void smallryeJwt() {
         rewriteRun(
-          properties(
-            """
-              smallrye.jwt.sign.key-location=/keys/signing
-              smallrye.jwt.encrypt.key-location=/keys/encrypt
-              """,
-            """
-              smallrye.jwt.sign.key.location=/keys/signing
-              smallrye.jwt.encrypt.key.location=/keys/encrypt
-              """
-          )
+                properties(
+                        """
+                                smallrye.jwt.sign.key-location=/keys/signing
+                                smallrye.jwt.encrypt.key-location=/keys/encrypt
+                                """,
+                        """
+                                smallrye.jwt.sign.key.location=/keys/signing
+                                smallrye.jwt.encrypt.key.location=/keys/encrypt
+                                """
+                )
         );
     }
 
     @Test
     void quarkusQuartz() {
         rewriteRun(
-          properties(
-            """
-              quarkus.quartz.force-start=true
-              quarkus.quartz.store-type=db
-              """,
-            """
-              quarkus.quartz.start-mode=forced
-              quarkus.quartz.store-type=jdbc-cmt
-              """
-          )
+                properties(
+                        """
+                                quarkus.quartz.force-start=true
+                                quarkus.quartz.store-type=db
+                                """,
+                        """
+                                quarkus.quartz.start-mode=forced
+                                quarkus.quartz.store-type=jdbc-cmt
+                                """
+                )
         );
     }
 
     @Test
     void quarkusNeo4j() {
         rewriteRun(
-          properties(
-            """
-              quarkus.neo4j.pool.metrics-enabled=true
-              """,
-            """
-              quarkus.neo4j.pool.metrics.enabled=true
-              """
-          )
+                properties(
+                        """
+                                quarkus.neo4j.pool.metrics-enabled=true
+                                """,
+                        """
+                                quarkus.neo4j.pool.metrics.enabled=true
+                                """
+                )
         );
     }
 }

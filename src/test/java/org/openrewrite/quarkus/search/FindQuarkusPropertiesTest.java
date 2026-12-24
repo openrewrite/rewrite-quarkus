@@ -47,97 +47,97 @@ class FindQuarkusPropertiesTest {
 
         @Language("properties")
         private final String sourceProperties = """
-          quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-          %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-          %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
 
-          quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-          %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-          %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-          """;
+                quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                """;
 
         @Test
         void nonExistingProperty() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties("quarkus.http.port", null, null, null)),
-              //language=properties
-              properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new FindQuarkusProperties("quarkus.http.port", null, null, null)),
+                    //language=properties
+                    properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void existingPropertyNoProfile() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, null)),
-              //language=properties
-              properties(sourceProperties,
-                    """
-                ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, null)),
+                    //language=properties
+                    properties(sourceProperties,
+                            """
+                                    ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
 
-                ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                """,
-                    spec -> spec.path("src/main/resources/application.properties"))
+                                    ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void existingPropertyAllProfiles() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, true, null)),
-              //language=properties
-              properties(sourceProperties,
-                    """
-                ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                ~~>%dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                ~~>%staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, true, null)),
+                    //language=properties
+                    properties(sourceProperties,
+                            """
+                                    ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    ~~>%dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    ~~>%staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
 
-                ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                ~~>%dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                ~~>%staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                """,
-                    spec -> spec.path("src/main/resources/application.properties"))
+                                    ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    ~~>%dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    ~~>%staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void existingPropertyNamedProfile() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, "staging", false, null)),
-              //language=properties
-              properties(sourceProperties,
-                    """
-                quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                ~~>%staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, "staging", false, null)),
+                    //language=properties
+                    properties(sourceProperties,
+                            """
+                                    quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    ~~>%staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
 
-                quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                ~~>%staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                """,
-                    spec -> spec.path("src/main/resources/application.properties"))
+                                    quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    ~~>%staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void existingPropertyCustomPath() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, List.of("**/custom.{properties,yaml,yml}"))),
-              //language=properties
-              properties(sourceProperties,
-                    """
-                ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
-                %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, List.of("**/custom.{properties,yaml,yml}"))),
+                    //language=properties
+                    properties(sourceProperties,
+                            """
+                                    ~~>quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
+                                    %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=test
 
-                ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
-                """,
-                    spec -> spec.path("src/main/resources/custom.properties"))
+                                    ~~>quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=test
+                                    """,
+                            spec -> spec.path("src/main/resources/custom.properties"))
             );
         }
     }
@@ -147,135 +147,6 @@ class FindQuarkusPropertiesTest {
 
         @Language("yml")
         private final String sourceYaml = """
-          '%dev':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: test
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: test
-          quarkus:
-            hibernate-search-orm:
-              automatic-indexing:
-                synchronization:
-                  strategy: test
-              unitname:
-                automatic-indexing:
-                  synchronization:
-                    strategy: test
-          '%staging,prod':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: test
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: test
-          """;
-
-        @Test
-        void nonExistingProperty() {
-            rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties("quarkus.http.port", null, null, null)),
-              //language=yaml
-              yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
-            );
-        }
-
-        @Test
-        void existingPropertyNoProfile() {
-            rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, null)),
-              //language=yaml
-              yaml(sourceYaml,
-                    """
-                '%dev':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            strategy: test
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        ~~>strategy: test
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          ~~>strategy: test
-                '%staging,prod':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            strategy: test
-                """,
-                    spec -> spec.path("src/main/resources/application.yaml"))
-            );
-        }
-
-        @Test
-        void existingPropertyAllProfiles() {
-            rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, true, null)),
-              //language=yaml
-              yaml(sourceYaml,
-                    """
-                '%dev':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          ~~>strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            ~~>strategy: test
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        ~~>strategy: test
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          ~~>strategy: test
-                '%staging,prod':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          ~~>strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            ~~>strategy: test
-                """,
-                    spec -> spec.path("src/main/resources/application.yaml"))
-            );
-        }
-
-        @Test
-        void existingPropertyNamedProfile() {
-            rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, "staging", false, null)),
-              //language=yaml
-              yaml(sourceYaml,
-                    """
                 '%dev':
                   quarkus:
                     hibernate-search-orm:
@@ -300,54 +171,183 @@ class FindQuarkusPropertiesTest {
                     hibernate-search-orm:
                       automatic-indexing:
                         synchronization:
-                          ~~>strategy: test
+                          strategy: test
                       unitname:
                         automatic-indexing:
                           synchronization:
-                            ~~>strategy: test
-                """,
-                    spec -> spec.path("src/main/resources/application.yaml"))
+                            strategy: test
+                """;
+
+        @Test
+        void nonExistingProperty() {
+            rewriteRun(
+                    spec -> spec.recipe(new FindQuarkusProperties("quarkus.http.port", null, null, null)),
+                    //language=yaml
+                    yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
+            );
+        }
+
+        @Test
+        void existingPropertyNoProfile() {
+            rewriteRun(
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, null)),
+                    //language=yaml
+                    yaml(sourceYaml,
+                            """
+                                    '%dev':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                strategy: test
+                                    quarkus:
+                                      hibernate-search-orm:
+                                        automatic-indexing:
+                                          synchronization:
+                                            ~~>strategy: test
+                                        unitname:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                    '%staging,prod':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                strategy: test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.yaml"))
+            );
+        }
+
+        @Test
+        void existingPropertyAllProfiles() {
+            rewriteRun(
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, true, null)),
+                    //language=yaml
+                    yaml(sourceYaml,
+                            """
+                                    '%dev':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                ~~>strategy: test
+                                    quarkus:
+                                      hibernate-search-orm:
+                                        automatic-indexing:
+                                          synchronization:
+                                            ~~>strategy: test
+                                        unitname:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                    '%staging,prod':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                ~~>strategy: test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.yaml"))
+            );
+        }
+
+        @Test
+        void existingPropertyNamedProfile() {
+            rewriteRun(
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, "staging", false, null)),
+                    //language=yaml
+                    yaml(sourceYaml,
+                            """
+                                    '%dev':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                strategy: test
+                                    quarkus:
+                                      hibernate-search-orm:
+                                        automatic-indexing:
+                                          synchronization:
+                                            strategy: test
+                                        unitname:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                    '%staging,prod':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                ~~>strategy: test
+                                    """,
+                            spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void existingPropertyCustomPath() {
             rewriteRun(
-              spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, List.of("**/custom.{properties,yaml,yml}"))),
-              //language=yaml
-              yaml(sourceYaml,
-                    """
-                '%dev':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            strategy: test
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        ~~>strategy: test
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          ~~>strategy: test
-                '%staging,prod':
-                  quarkus:
-                    hibernate-search-orm:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: test
-                      unitname:
-                        automatic-indexing:
-                          synchronization:
-                            strategy: test
-                """,
-                    spec -> spec.path("src/main/resources/custom.yaml"))
+                    spec -> spec.recipe(new FindQuarkusProperties(propertyKey, null, false, List.of("**/custom.{properties,yaml,yml}"))),
+                    //language=yaml
+                    yaml(sourceYaml,
+                            """
+                                    '%dev':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                strategy: test
+                                    quarkus:
+                                      hibernate-search-orm:
+                                        automatic-indexing:
+                                          synchronization:
+                                            ~~>strategy: test
+                                        unitname:
+                                          automatic-indexing:
+                                            synchronization:
+                                              ~~>strategy: test
+                                    '%staging,prod':
+                                      quarkus:
+                                        hibernate-search-orm:
+                                          automatic-indexing:
+                                            synchronization:
+                                              strategy: test
+                                          unitname:
+                                            automatic-indexing:
+                                              synchronization:
+                                                strategy: test
+                                    """,
+                            spec -> spec.path("src/main/resources/custom.yaml"))
             );
         }
     }

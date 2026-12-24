@@ -37,45 +37,45 @@ class FindQuarkusProfilesTest implements RewriteTest {
     void propertiesFile() {
         @Language("properties")
         var source = """
-          quarkus.http.port=8080
-          %dev.quarkus.http.port=9090
-          %staging,prod.quarkus.http.root-path=/quarkus
-          """;
+                quarkus.http.port=8080
+                %dev.quarkus.http.port=9090
+                %staging,prod.quarkus.http.root-path=/quarkus
+                """;
 
         Properties.File sourceFile = PropertiesParser.builder().build().parse(source)
-          .filter(Properties.File.class::isInstance)
-          .map(Properties.File.class::cast)
-          .findFirst()
-          .orElseThrow();
+                .filter(Properties.File.class::isInstance)
+                .map(Properties.File.class::cast)
+                .findFirst()
+                .orElseThrow();
 
         assertThat(FindQuarkusProfiles.find(sourceFile))
-          .containsExactlyInAnyOrder("dev", "staging", "prod");
+                .containsExactlyInAnyOrder("dev", "staging", "prod");
     }
 
     @Test
     void yamlFile() {
         @Language("yml")
         var source = """
-          quarkus:
-            http:
-              port: 8080
-          "%dev":
-            quarkus:
-              http:
-                port: 9090
-          "%staging,prod":
-            quarkus:
-              http:
-                root-path: /quarkus
-          """;
+                quarkus:
+                  http:
+                    port: 8080
+                "%dev":
+                  quarkus:
+                    http:
+                      port: 9090
+                "%staging,prod":
+                  quarkus:
+                    http:
+                      root-path: /quarkus
+                """;
 
         Yaml.Documents sourceFile = YamlParser.builder().build().parse(source)
-          .filter(Yaml.Documents.class::isInstance)
-          .map(Yaml.Documents.class::cast)
-          .findFirst()
-          .orElseThrow();
+                .filter(Yaml.Documents.class::isInstance)
+                .map(Yaml.Documents.class::cast)
+                .findFirst()
+                .orElseThrow();
 
         assertThat(FindQuarkusProfiles.find(sourceFile))
-          .containsExactlyInAnyOrder("dev", "staging", "prod");
+                .containsExactlyInAnyOrder("dev", "staging", "prod");
     }
 }

@@ -39,8 +39,8 @@ public class UpgradeQuarkusVersion extends Recipe {
     String displayName = "Upgrade Quarkus version";
 
     String description = "Upgrades the Quarkus platform BOM, the `quarkus-maven-plugin`, the `io.quarkus` Gradle plugin " +
-                         "and the Quarkus versions in `gradle.properties`, as `quarkus update` does before it runs any " +
-                         "update recipes. A version is never downgraded.";
+            "and the Quarkus versions in `gradle.properties`, as `quarkus update` does before it runs any " +
+            "update recipes. A version is never downgraded.";
 
     @Override
     public Validated<Object> validate() {

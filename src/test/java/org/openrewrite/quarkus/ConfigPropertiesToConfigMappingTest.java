@@ -30,37 +30,37 @@ class ConfigPropertiesToConfigMappingTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "quarkus-arc-1")
-          ).recipe(new ConfigPropertiesToConfigMapping());
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(), "quarkus-arc-1")
+        ).recipe(new ConfigPropertiesToConfigMapping());
     }
 
     @DocumentExample
     @Test
     void migrateAnnotatedInterfaces() {
         rewriteRun(
-          java(
-            """
-              import io.quarkus.arc.config.ConfigProperties;
+                java(
+                        """
+                                import io.quarkus.arc.config.ConfigProperties;
 
-              @ConfigProperties(prefix = "greeting")
-              interface MyConfiguration {
-                  String message();
+                                @ConfigProperties(prefix = "greeting")
+                                interface MyConfiguration {
+                                    String message();
 
-                  String name();
-              }
-              """,
-            """
-              import io.smallrye.config.ConfigMapping;
+                                    String name();
+                                }
+                                """,
+                        """
+                                import io.smallrye.config.ConfigMapping;
 
-              @ConfigMapping(prefix = "greeting")
-              interface MyConfiguration {
-                  String message();
+                                @ConfigMapping(prefix = "greeting")
+                                interface MyConfiguration {
+                                    String message();
 
-                  String name();
-              }
-              """
-          )
+                                    String name();
+                                }
+                                """
+                )
         );
     }
 
@@ -69,28 +69,28 @@ class ConfigPropertiesToConfigMappingTest implements RewriteTest {
     @Test
     void changeConfigClassType() {
         rewriteRun(
-          java(
-            """
-              import io.quarkus.arc.config.ConfigProperties;
+                java(
+                        """
+                                import io.quarkus.arc.config.ConfigProperties;
 
-              @ConfigProperties(prefix = "greeting")
-              class MyConfiguration {
-                  String message;
+                                @ConfigProperties(prefix = "greeting")
+                                class MyConfiguration {
+                                    String message;
 
-                  String name;
-              }
-              """,
-            """
-              import io.smallrye.config.ConfigMapping;
+                                    String name;
+                                }
+                                """,
+                        """
+                                import io.smallrye.config.ConfigMapping;
 
-              @ConfigMapping(prefix = "greeting")
-              interface MyConfiguration {
-                  String message();
+                                @ConfigMapping(prefix = "greeting")
+                                interface MyConfiguration {
+                                    String message();
 
-                  String name();
-              }
-              """
-          )
+                                    String name();
+                                }
+                                """
+                )
         );
     }
 }

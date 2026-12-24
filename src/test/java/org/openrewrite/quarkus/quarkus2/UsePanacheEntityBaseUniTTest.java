@@ -30,54 +30,54 @@ class UsePanacheEntityBaseUniTTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-                "quarkus-hibernate-reactive-panache-1",
-                "quarkus-hibernate-reactive-panache-common-1",
-                "mutiny-0",
-                "jakarta.persistence-api-2",
-                "reactive-streams-1")
-          )
-          .recipe(new UsePanacheEntityBaseUniT());
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "quarkus-hibernate-reactive-panache-1",
+                        "quarkus-hibernate-reactive-panache-common-1",
+                        "mutiny-0",
+                        "jakarta.persistence-api-2",
+                        "reactive-streams-1")
+        )
+        .recipe(new UsePanacheEntityBaseUniT());
     }
 
     @DocumentExample
     @Test
     void replaceWithVoid() {
         rewriteRun(
-          // the classpath has Quarkus 1's Panache, whose persist() returns Uni<Void>, and the recipe writes Quarkus 2's
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder()
-            .parserTypedTrees(ParserTypes.Erasure).build()),
-          java(
-            """
-              package org.openrewrite.example;
+                // the classpath has Quarkus 1's Panache, whose persist() returns Uni<Void>, and the recipe writes Quarkus 2's
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder()
+                        .parserTypedTrees(ParserTypes.Erasure).build()),
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
-              import io.smallrye.mutiny.Uni;
+                                import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
+                                import io.smallrye.mutiny.Uni;
 
-              class Test {
-                  public static <T extends PanacheEntityBase> void method(T example) {
-                      example.persist().await().indefinitely();
-                      Uni<Void> e0 = example.persist();
-                      Uni<Void> e1 = example.persistAndFlush();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class Test {
+                                    public static <T extends PanacheEntityBase> void method(T example) {
+                                        example.persist().await().indefinitely();
+                                        Uni<Void> e0 = example.persist();
+                                        Uni<Void> e1 = example.persistAndFlush();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
-              import io.smallrye.mutiny.Uni;
+                                import io.quarkus.hibernate.reactive.panache.PanacheEntityBase;
+                                import io.smallrye.mutiny.Uni;
 
-              class Test {
-                  public static <T extends PanacheEntityBase> void method(T example) {
-                      example.persist().replaceWithVoid().await().indefinitely();
-                      Uni<Void> e0 = example.persist().replaceWithVoid();
-                      Uni<Void> e1 = example.persistAndFlush().replaceWithVoid();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    public static <T extends PanacheEntityBase> void method(T example) {
+                                        example.persist().replaceWithVoid().await().indefinitely();
+                                        Uni<Void> e0 = example.persist().replaceWithVoid();
+                                        Uni<Void> e1 = example.persistAndFlush().replaceWithVoid();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }
