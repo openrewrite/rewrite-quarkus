@@ -53,10 +53,10 @@ public class UpgradeQuarkusGradleProperties extends ScanningRecipe<Set<MavenRepo
     String displayName = "Upgrade the Quarkus versions in `gradle.properties`";
 
     String description = "Upgrades the `quarkusPlatformVersion` and `quarkusPluginVersion` properties in `gradle.properties`, " +
-                         "which the Quarkus Gradle project template uses for the platform BOM and the Quarkus Gradle plugin, " +
-                         "to the newest release of the platform BOM named by `quarkusPlatformGroupId` and " +
-                         "`quarkusPlatformArtifactId` that matches the version selector. This is what `quarkus update` " +
-                         "changes in such a project. A version is never downgraded.";
+            "which the Quarkus Gradle project template uses for the platform BOM and the Quarkus Gradle plugin, " +
+            "to the newest release of the platform BOM named by `quarkusPlatformGroupId` and " +
+            "`quarkusPlatformArtifactId` that matches the version selector. This is what `quarkus update` " +
+            "changes in such a project. A version is never downgraded.";
 
     @Override
     public Validated<Object> validate() {
@@ -120,7 +120,7 @@ public class UpgradeQuarkusGradleProperties extends ScanningRecipe<Set<MavenRepo
                     if (content instanceof Properties.Entry) {
                         Properties.Entry entry = (Properties.Entry) content;
                         if ((PLATFORM_VERSION.equals(entry.getKey()) || PLUGIN_VERSION.equals(entry.getKey())) &&
-                            comparator.compare(null, entry.getValue().getText(), upgradedVersion) < 0) {
+                                comparator.compare(null, entry.getValue().getText(), upgradedVersion) < 0) {
                             return entry.withValue(entry.getValue().withText(upgradedVersion));
                         }
                     }

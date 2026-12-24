@@ -29,135 +29,135 @@ class JavaEEtoQuarkus2CodeTranformationsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "javaee-api-7"))
-          .recipeFromResources("org.openrewrite.quarkus.migrate.javaee.JavaEEtoQuarkus2CodeMigration");
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(), "javaee-api-7"))
+                .recipeFromResources("org.openrewrite.quarkus.migrate.javaee.JavaEEtoQuarkus2CodeMigration");
     }
 
     @DocumentExample
     @Test
     void javaEEtoQuarkus2CodeTransformationsTest() {
         rewriteRun(
-          java(
-            // language=java
-            """
-              package org.acme;
+                java(
+                        // language=java
+                        """
+                                package org.acme;
 
-              import javax.ejb.EJB;
-              import javax.ejb.Local;
-              import javax.ejb.SessionContext;
-              import javax.ejb.Singleton;
-              import javax.ejb.Stateful;
-              import javax.ejb.Stateless;
+                                import javax.ejb.EJB;
+                                import javax.ejb.Local;
+                                import javax.ejb.SessionContext;
+                                import javax.ejb.Singleton;
+                                import javax.ejb.Stateful;
+                                import javax.ejb.Stateless;
 
-              import javax.annotation.Resource;
-              import javax.persistence.EntityManager;
-              import javax.persistence.PersistenceContext;
+                                import javax.annotation.Resource;
+                                import javax.persistence.EntityManager;
+                                import javax.persistence.PersistenceContext;
 
-              @Stateless
-              public class PingEJBSLS {
+                                @Stateless
+                                public class PingEJBSLS {
 
-                  @PersistenceContext
-                  private EntityManager entityManager;
+                                    @PersistenceContext
+                                    private EntityManager entityManager;
 
-                  @Resource
-                  private SessionContext context;
+                                    @Resource
+                                    private SessionContext context;
 
-                  @EJB
-                  private PingEJBLocal pingEJBLocal;
+                                    @EJB
+                                    private PingEJBLocal pingEJBLocal;
 
-                  @EJB(lookup = "java:global/PingEJBSingleton")
-                  private PingEJBSingleton pingEJBSingleton;
+                                    @EJB(lookup = "java:global/PingEJBSingleton")
+                                    private PingEJBSingleton pingEJBSingleton;
 
-                  public String getMsg() {
-                      return "PingEJBSLS: " + pingEJBLocal.getMsg() + " " + pingEJBSingleton.getMsg();
-                  }
+                                    public String getMsg() {
+                                        return "PingEJBSLS: " + pingEJBLocal.getMsg() + " " + pingEJBSingleton.getMsg();
+                                    }
 
-              }
+                                }
 
-              @Stateful
-              @Local
-              public class PingEJBLocal {
+                                @Stateful
+                                @Local
+                                public class PingEJBLocal {
 
-                  private static int hitCount;
+                                    private static int hitCount;
 
-                  public String getMsg() {
-                      return "PingEJBLocal: " + hitCount++;
-                  }
+                                    public String getMsg() {
+                                        return "PingEJBLocal: " + hitCount++;
+                                    }
 
-              }
+                                }
 
-              @Singleton
-              public class PingEJBSingleton {
+                                @Singleton
+                                public class PingEJBSingleton {
 
-                    private static int hitCount;
+                                      private static int hitCount;
 
-                    @PersistenceContext
-                    private EntityManager entityManager;
+                                      @PersistenceContext
+                                      private EntityManager entityManager;
 
-                    public String getMsg() {
-                         return "PingEJBSingleton: " + hitCount++;
-                    }
-              }
-              """,
-            // language=java
-            """
-              package org.acme;
+                                      public String getMsg() {
+                                           return "PingEJBSingleton: " + hitCount++;
+                                      }
+                                }
+                                """,
+                        // language=java
+                        """
+                                package org.acme;
 
-              import javax.ejb.SessionContext;
-              import javax.enterprise.context.ApplicationScoped;
-              import javax.enterprise.context.Dependent;
-              import javax.enterprise.context.SessionScoped;
-              import javax.inject.Inject;
-              import javax.annotation.Resource;
-              import javax.persistence.EntityManager;
+                                import javax.ejb.SessionContext;
+                                import javax.enterprise.context.ApplicationScoped;
+                                import javax.enterprise.context.Dependent;
+                                import javax.enterprise.context.SessionScoped;
+                                import javax.inject.Inject;
+                                import javax.annotation.Resource;
+                                import javax.persistence.EntityManager;
 
-              @Dependent
-              public class PingEJBSLS {
+                                @Dependent
+                                public class PingEJBSLS {
 
-                  @Inject
-                  private EntityManager entityManager;
+                                    @Inject
+                                    private EntityManager entityManager;
 
-                  @Resource
-                  private SessionContext context;
+                                    @Resource
+                                    private SessionContext context;
 
-                  @Inject
-                  private PingEJBLocal pingEJBLocal;
+                                    @Inject
+                                    private PingEJBLocal pingEJBLocal;
 
-                  @Inject
-                  private PingEJBSingleton pingEJBSingleton;
+                                    @Inject
+                                    private PingEJBSingleton pingEJBSingleton;
 
-                  public String getMsg() {
-                      return "PingEJBSLS: " + pingEJBLocal.getMsg() + " " + pingEJBSingleton.getMsg();
-                  }
+                                    public String getMsg() {
+                                        return "PingEJBSLS: " + pingEJBLocal.getMsg() + " " + pingEJBSingleton.getMsg();
+                                    }
 
-              }
+                                }
 
-              @SessionScoped
-              public class PingEJBLocal {
+                                @SessionScoped
+                                public class PingEJBLocal {
 
-                  private static int hitCount;
+                                    private static int hitCount;
 
-                  public String getMsg() {
-                      return "PingEJBLocal: " + hitCount++;
-                  }
+                                    public String getMsg() {
+                                        return "PingEJBLocal: " + hitCount++;
+                                    }
 
-              }
+                                }
 
-              @ApplicationScoped
-              public class PingEJBSingleton {
+                                @ApplicationScoped
+                                public class PingEJBSingleton {
 
-                    private static int hitCount;
+                                      private static int hitCount;
 
-                    @Inject
-                    private EntityManager entityManager;
+                                      @Inject
+                                      private EntityManager entityManager;
 
-                    public String getMsg() {
-                         return "PingEJBSingleton: " + hitCount++;
-                    }
-              }
-              """
-          )
+                                      public String getMsg() {
+                                           return "PingEJBSingleton: " + hitCount++;
+                                      }
+                                }
+                                """
+                )
         );
     }
 }

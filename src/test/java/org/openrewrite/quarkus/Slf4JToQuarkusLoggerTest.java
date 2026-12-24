@@ -30,282 +30,282 @@ class Slf4JToQuarkusLoggerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipes(new Slf4jToQuarkusLogger())
-          .parser(JavaParser.fromJavaVersion().classpath(ListUtils.concatAll(
-            JavaParser.dependenciesFromResources(new InMemoryExecutionContext(),
-              "jakarta.enterprise.cdi-api-4",
-              "jakarta.inject-api-2",
-              "quarkus-core-3",
-              "slf4j-api-1"),
-            JavaParser.dependenciesFromClasspath("lombok")
-          )));
+                .parser(JavaParser.fromJavaVersion().classpath(ListUtils.concatAll(
+                        JavaParser.dependenciesFromResources(new InMemoryExecutionContext(),
+                                "jakarta.enterprise.cdi-api-4",
+                                "jakarta.inject-api-2",
+                                "quarkus-core-3",
+                                "slf4j-api-1"),
+                        JavaParser.dependenciesFromClasspath("lombok")
+                )));
     }
 
     @DocumentExample
     @Test
     void shouldReplaceSlf4jLoggerWithQuarkusLogAndRemoveInject() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              import jakarta.enterprise.event.Observes;
-              import jakarta.inject.Inject;
-              import org.slf4j.Logger;
+                java(
+                        //language=java
+                        """
+                                import jakarta.enterprise.event.Observes;
+                                import jakarta.inject.Inject;
+                                import org.slf4j.Logger;
 
-              class AppInitializer {
+                                class AppInitializer {
 
-                  @Inject
-                  Logger logger;
+                                    @Inject
+                                    Logger logger;
 
-                  public void startService(@Observes Object ev) {
-                      logger.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        logger.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      logger.info("My Quarkus App - Stopping");
-                  }
-              }
-              """,
-            //language=java
-            """
-              import io.quarkus.logging.Log;
-              import jakarta.enterprise.event.Observes;
+                                    public void stopService(@Observes Object ev) {
+                                        logger.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """,
+                        //language=java
+                        """
+                                import io.quarkus.logging.Log;
+                                import jakarta.enterprise.event.Observes;
 
-              class AppInitializer {
+                                class AppInitializer {
 
-                  public void startService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Stopping");
-                  }
-              }
-              """
-          )
+                                    public void stopService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldReplaceSlf4jLoggerWithQuarkusLog() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              import org.slf4j.Logger;
-              import jakarta.enterprise.context.ApplicationScoped;
-              import jakarta.inject.Inject;
-              import java.util.*;
+                java(
+                        //language=java
+                        """
+                                import org.slf4j.Logger;
+                                import jakarta.enterprise.context.ApplicationScoped;
+                                import jakarta.inject.Inject;
+                                import java.util.*;
 
-              @ApplicationScoped
-              class MyServiceBean {
+                                @ApplicationScoped
+                                class MyServiceBean {
 
-                  @Inject
-                  private Logger logger;
+                                    @Inject
+                                    private Logger logger;
 
-                  @Inject
-                  private Object businessBean;
+                                    @Inject
+                                    private Object businessBean;
 
-                  public void someMethod(String param0, String param1, Long param2) {
-                      logger.info("log informations for params {} {} {}", param0, param1, param2);
-                  }
+                                    public void someMethod(String param0, String param1, Long param2) {
+                                        logger.info("log informations for params {} {} {}", param0, param1, param2);
+                                    }
 
-                  public Object getAnimal(String param0, Long id) {
-                      logger.debug("search animal id {} with param {}", id, param0);
-                      try {
-                          throw new RuntimeException("fail");
-                      } catch (RuntimeException e) {
-                          logger.error("Cannot search animal with param {}. Service unavailable", param0);
-                          return null;
-                      }
-                  }
+                                    public Object getAnimal(String param0, Long id) {
+                                        logger.debug("search animal id {} with param {}", id, param0);
+                                        try {
+                                            throw new RuntimeException("fail");
+                                        } catch (RuntimeException e) {
+                                            logger.error("Cannot search animal with param {}. Service unavailable", param0);
+                                            return null;
+                                        }
+                                    }
 
-                  public void warnExample(Long id, String param, Exception e) {
-                      logger.warn("No id {} found for param {} : {} {}", id, param, e.getClass().getSimpleName(), e.getMessage());
-                  }
+                                    public void warnExample(Long id, String param, Exception e) {
+                                        logger.warn("No id {} found for param {} : {} {}", id, param, e.getClass().getSimpleName(), e.getMessage());
+                                    }
 
-                  public void errorExample(Exception e) {
-                      logger.error("Error with message {}", e.getMessage());
-                  }
-              }
-              """,
-            //language=java
-            """
-              import io.quarkus.logging.Log;
-              import jakarta.enterprise.context.ApplicationScoped;
-              import jakarta.inject.Inject;
-              import java.util.*;
+                                    public void errorExample(Exception e) {
+                                        logger.error("Error with message {}", e.getMessage());
+                                    }
+                                }
+                                """,
+                        //language=java
+                        """
+                                import io.quarkus.logging.Log;
+                                import jakarta.enterprise.context.ApplicationScoped;
+                                import jakarta.inject.Inject;
+                                import java.util.*;
 
-              @ApplicationScoped
-              class MyServiceBean {
+                                @ApplicationScoped
+                                class MyServiceBean {
 
-                  @Inject
-                  private Object businessBean;
+                                    @Inject
+                                    private Object businessBean;
 
-                  public void someMethod(String param0, String param1, Long param2) {
-                      Log.infof("log informations for params %s %s %s", param0, param1, param2);
-                  }
+                                    public void someMethod(String param0, String param1, Long param2) {
+                                        Log.infof("log informations for params %s %s %s", param0, param1, param2);
+                                    }
 
-                  public Object getAnimal(String param0, Long id) {
-                      Log.debugf("search animal id %s with param %s", id, param0);
-                      try {
-                          throw new RuntimeException("fail");
-                      } catch (RuntimeException e) {
-                          Log.errorf("Cannot search animal with param %s. Service unavailable", param0);
-                          return null;
-                      }
-                  }
+                                    public Object getAnimal(String param0, Long id) {
+                                        Log.debugf("search animal id %s with param %s", id, param0);
+                                        try {
+                                            throw new RuntimeException("fail");
+                                        } catch (RuntimeException e) {
+                                            Log.errorf("Cannot search animal with param %s. Service unavailable", param0);
+                                            return null;
+                                        }
+                                    }
 
-                  public void warnExample(Long id, String param, Exception e) {
-                      Log.warnf("No id %s found for param %s : %s %s", id, param, e.getClass().getSimpleName(), e.getMessage());
-                  }
+                                    public void warnExample(Long id, String param, Exception e) {
+                                        Log.warnf("No id %s found for param %s : %s %s", id, param, e.getClass().getSimpleName(), e.getMessage());
+                                    }
 
-                  public void errorExample(Exception e) {
-                      Log.errorf("Error with message %s", e.getMessage());
-                  }
-              }
-              """
-          )
+                                    public void errorExample(Exception e) {
+                                        Log.errorf("Error with message %s", e.getMessage());
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldRemoveSlf4jLoggerFieldIfUnused() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              import jakarta.inject.Inject;
-              import org.slf4j.Logger;
+                java(
+                        //language=java
+                        """
+                                import jakarta.inject.Inject;
+                                import org.slf4j.Logger;
 
-              class MyService {
+                                class MyService {
 
-                  @Inject
-                  Object mapper;
+                                    @Inject
+                                    Object mapper;
 
-                  @Inject
-                  Logger logger;
+                                    @Inject
+                                    Logger logger;
 
-                  public void someMethod() {
-                      // no logger usage
-                  }
-              }
-              """,
-            //language=java
-            """
-              import jakarta.inject.Inject;
+                                    public void someMethod() {
+                                        // no logger usage
+                                    }
+                                }
+                                """,
+                        //language=java
+                        """
+                                import jakarta.inject.Inject;
 
-              class MyService {
+                                class MyService {
 
-                  @Inject
-                  Object mapper;
+                                    @Inject
+                                    Object mapper;
 
-                  public void someMethod() {
-                      // no logger usage
-                  }
-              }
-              """
-          )
+                                    public void someMethod() {
+                                        // no logger usage
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldNotChangeIfNoSlf4jLoggerPresent() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              class NoLoggerClass {
-                  public void someMethod() {
-                      System.out.println("Hello");
-                  }
-              }
-              """
-          )
+                java(
+                        //language=java
+                        """
+                                class NoLoggerClass {
+                                    public void someMethod() {
+                                        System.out.println("Hello");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldReplaceSlf4jLoggerWithQuarkusLogAndRemoveLoggerFactory() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              import jakarta.enterprise.event.Observes;
-              import org.slf4j.Logger;
-              import org.slf4j.LoggerFactory;
+                java(
+                        //language=java
+                        """
+                                import jakarta.enterprise.event.Observes;
+                                import org.slf4j.Logger;
+                                import org.slf4j.LoggerFactory;
 
-              class AppInitializer {
+                                class AppInitializer {
 
-                  private static final Logger log = LoggerFactory.getLogger(AppInitializer.class);
+                                    private static final Logger log = LoggerFactory.getLogger(AppInitializer.class);
 
-                  public void startService(@Observes Object ev) {
-                      log.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        log.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      log.info("My Quarkus App - Stopping");
-                  }
-              }
-              """,
-            //language=java
-            """
-              import io.quarkus.logging.Log;
-              import jakarta.enterprise.event.Observes;
+                                    public void stopService(@Observes Object ev) {
+                                        log.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """,
+                        //language=java
+                        """
+                                import io.quarkus.logging.Log;
+                                import jakarta.enterprise.event.Observes;
 
-              class AppInitializer {
+                                class AppInitializer {
 
-                  public void startService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Stopping");
-                  }
-              }
-              """
-          )
+                                    public void stopService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void shouldReplaceSlf4jLoggerWithQuarkusLogAndRemoveSlf4jAnnotation() {
         rewriteRun(
-          java(
-            //language=java
-            """
-              import jakarta.enterprise.event.Observes;
-              import org.slf4j.Logger;
-              import lombok.extern.slf4j.Slf4j;
+                java(
+                        //language=java
+                        """
+                                import jakarta.enterprise.event.Observes;
+                                import org.slf4j.Logger;
+                                import lombok.extern.slf4j.Slf4j;
 
-              @Slf4j
-              class AppInitializer {
+                                @Slf4j
+                                class AppInitializer {
 
-                  public void startService(@Observes Object ev) {
-                      log.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        log.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      log.info("My Quarkus App - Stopping");
-                  }
-              }
-              """,
-            //language=java
-            """
-              import io.quarkus.logging.Log;
-              import jakarta.enterprise.event.Observes;
+                                    public void stopService(@Observes Object ev) {
+                                        log.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """,
+                        //language=java
+                        """
+                                import io.quarkus.logging.Log;
+                                import jakarta.enterprise.event.Observes;
 
-              class AppInitializer {
+                                class AppInitializer {
 
-                  public void startService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Starting");
-                  }
+                                    public void startService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Starting");
+                                    }
 
-                  public void stopService(@Observes Object ev) {
-                      Log.info("My Quarkus App - Stopping");
-                  }
-              }
-              """
-          )
+                                    public void stopService(@Observes Object ev) {
+                                        Log.info("My Quarkus App - Stopping");
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

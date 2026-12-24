@@ -28,23 +28,23 @@ class GrpcServiceAnnotationToGrpcClientTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-          .logCompilationWarningsAndErrors(true)
-          .classpathFromResources(new InMemoryExecutionContext(), "quarkus-grpc-1")
-          .dependsOn(
-            """
-              package javax.inject;
-              public @interface Inject {
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(), "quarkus-grpc-1")
+                .dependsOn(
+                        """
+                                package javax.inject;
+                                public @interface Inject {
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              final class GreeterGrpc {
-                  public static final class GreeterBlockingStub {
-                  }
-              }
-              """
-          )
+                                final class GreeterGrpc {
+                                    public static final class GreeterBlockingStub {
+                                    }
+                                }
+                                """
+                )
         ).recipe(new GrpcServiceAnnotationToGrpcClient());
     }
 
@@ -52,68 +52,68 @@ class GrpcServiceAnnotationToGrpcClientTest implements RewriteTest {
     @Test
     void grpcServiceAnnotationToGrpcClient() {
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.grpc.runtime.annotations.GrpcService;
+                                import io.quarkus.grpc.runtime.annotations.GrpcService;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class ExampleResource {
-                  @Inject
-                  @GrpcService("client")
-                  GreeterGrpc.GreeterBlockingStub client;
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class ExampleResource {
+                                    @Inject
+                                    @GrpcService("client")
+                                    GreeterGrpc.GreeterBlockingStub client;
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.grpc.GrpcClient;
+                                import io.quarkus.grpc.GrpcClient;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class ExampleResource {
-                  @Inject
-                  @GrpcClient
-                  GreeterGrpc.GreeterBlockingStub client;
-              }
-              """
-          )
+                                class ExampleResource {
+                                    @Inject
+                                    @GrpcClient
+                                    GreeterGrpc.GreeterBlockingStub client;
+                                }
+                                """
+                )
         );
     }
 
     @Test
     void keepValueArgumentIfNameDiffersFromFieldName() {
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.grpc.runtime.annotations.GrpcService;
+                                import io.quarkus.grpc.runtime.annotations.GrpcService;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class ExampleResource {
-                  @Inject
-                  @GrpcService("hello-service")
-                  GreeterGrpc.GreeterBlockingStub client;
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class ExampleResource {
+                                    @Inject
+                                    @GrpcService("hello-service")
+                                    GreeterGrpc.GreeterBlockingStub client;
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import io.quarkus.grpc.GrpcClient;
+                                import io.quarkus.grpc.GrpcClient;
 
-              import javax.inject.Inject;
+                                import javax.inject.Inject;
 
-              class ExampleResource {
-                  @Inject
-                  @GrpcClient("hello-service")
-                  GreeterGrpc.GreeterBlockingStub client;
-              }
-              """
-          )
+                                class ExampleResource {
+                                    @Inject
+                                    @GrpcClient("hello-service")
+                                    GreeterGrpc.GreeterBlockingStub client;
+                                }
+                                """
+                )
         );
     }
 

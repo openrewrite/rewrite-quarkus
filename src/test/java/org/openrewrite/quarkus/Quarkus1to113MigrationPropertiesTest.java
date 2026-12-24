@@ -27,23 +27,23 @@ class Quarkus1to113MigrationPropertiesTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.recipe(Environment.builder()
-          .scanRuntimeClasspath("org.openrewrite.quarkus")
-          .build()
-          .activateRecipes("org.openrewrite.quarkus.Quarkus1to1_13Migration"));
+                .scanRuntimeClasspath("org.openrewrite.quarkus")
+                .build()
+                .activateRecipes("org.openrewrite.quarkus.Quarkus1to1_13Migration"));
     }
 
     @DocumentExample
     @Test
     void quarkusDevInstrumentation() {
         rewriteRun(
-          properties(
-            """
-              quarkus.dev.instrumentation=true
-              """,
-            """
-              quarkus.live-reload.instrumentation=true
-              """
-          )
+                properties(
+                        """
+                                quarkus.dev.instrumentation=true
+                                """,
+                        """
+                                quarkus.live-reload.instrumentation=true
+                                """
+                )
         );
     }
 }

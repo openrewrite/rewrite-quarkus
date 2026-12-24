@@ -28,58 +28,58 @@ class UseIdentifierOnDefaultKafkaBrokerTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(), "smallrye-common-annotation-1")
-            .dependsOn(
-              """
-                package javax.inject;
-                public @interface Inject {
-                }
-                """,
-              """
-                package javax.inject;
-                public @interface Named {
-                    String value();
-                }
-                """
-            )
-          )
-          .recipe(new UseIdentifierOnDefaultKafkaBroker());
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(), "smallrye-common-annotation-1")
+                .dependsOn(
+                        """
+                                package javax.inject;
+                                public @interface Inject {
+                                }
+                                """,
+                        """
+                                package javax.inject;
+                                public @interface Named {
+                                    String value();
+                                }
+                                """
+                )
+        )
+        .recipe(new UseIdentifierOnDefaultKafkaBroker());
     }
 
     @DocumentExample
     @Test
     void namedAnnotationToIdentifier() {
         rewriteRun(
-          java(
-            """
-              package org.openrewrite.example;
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import javax.inject.Inject;
-              import javax.inject.Named;
-              import java.util.Map;
+                                import javax.inject.Inject;
+                                import javax.inject.Named;
+                                import java.util.Map;
 
-              class KafkaProviders {
-                  @Inject
-                  @Named("default-kafka-broker")
-                  Map<String, Object> config;
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class KafkaProviders {
+                                    @Inject
+                                    @Named("default-kafka-broker")
+                                    Map<String, Object> config;
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import io.smallrye.common.annotation.Identifier;
+                                import io.smallrye.common.annotation.Identifier;
 
-              import javax.inject.Inject;
-              import java.util.Map;
+                                import javax.inject.Inject;
+                                import java.util.Map;
 
-              class KafkaProviders {
-                  @Inject
-                  @Identifier("default-kafka-broker")
-                  Map<String, Object> config;
-              }
-              """
-          )
+                                class KafkaProviders {
+                                    @Inject
+                                    @Identifier("default-kafka-broker")
+                                    Map<String, Object> config;
+                                }
+                                """
+                )
         );
     }
 }

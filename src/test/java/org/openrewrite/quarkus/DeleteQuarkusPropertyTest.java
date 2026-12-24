@@ -31,44 +31,44 @@ class DeleteQuarkusPropertyTest implements RewriteTest {
     class Properties implements RewriteTest {
         @Language("properties")
         private final String sourceProperties = """
-          quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
-          %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-          %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
+                %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-          quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
-          %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-          %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-          """;
+                quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
+                %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                """;
 
         @Test
         void noChangesIfKeyNotFound() {
             rewriteRun(spec -> spec.recipe(new DeleteQuarkusProperty(
-              "quarkus\\.foo",
-              "bar", null, null, null)), properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties")));
+                    "quarkus\\.foo",
+                    "bar", null, null, null)), properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties")));
         }
 
         @Test
         void noChangesIfValueNotFound() {
             rewriteRun(spec -> spec.recipe(new DeleteQuarkusProperty(
-              "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-              "foo", null, null, null)), properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties")));
+                    "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                    "foo", null, null, null)), properties(sourceProperties, spec -> spec.path("src/main/resources/application.properties")));
         }
 
         @Test
         void deleteValueOnDefaultProfileOnly() {
             @Language("properties")
             var after = """
-              %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
-              %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-              %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-              """;
+                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                    %staging,prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, false, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, false, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
@@ -76,50 +76,50 @@ class DeleteQuarkusPropertyTest implements RewriteTest {
         void deleteValueOnlyOnSpecificProfile() {
             @Language("properties")
             var after = """
-              quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
-              %prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
-              %prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
+                    quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=sync
+                    %prod.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=async
+                    %prod.quarkus.hibernate-search-orm.automatic-indexing.synchronization.strategy=async
 
-              quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
-              %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
-              """;
+                    quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=read-sync
+                    %dev.quarkus.hibernate-search-orm."unitname".automatic-indexing.synchronization.strategy=sync
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, "staging", false, null)),
-              properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, "staging", false, null)),
+                    properties(sourceProperties, after, spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void deleteValueAllProfiles() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, true, null)),
-              properties(sourceProperties, "", spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, true, null)),
+                    properties(sourceProperties, "", spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void deleteValueAllProfilesBecauseDefault() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, null, null)),
-              properties(sourceProperties, "", spec -> spec.path("src/main/resources/application.properties"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, null, null)),
+                    properties(sourceProperties, "", spec -> spec.path("src/main/resources/application.properties"))
             );
         }
 
         @Test
         void deleteValueOnCustomPath() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, true, List.of("**/custom.{properties,yaml,yml}"))),
-              properties(sourceProperties, "", spec -> spec.path("src/main/resources/custom.properties"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, true, List.of("**/custom.{properties,yaml,yml}"))),
+                    properties(sourceProperties, "", spec -> spec.path("src/main/resources/custom.properties"))
             );
         }
     }
@@ -128,55 +128,55 @@ class DeleteQuarkusPropertyTest implements RewriteTest {
     class Yaml implements RewriteTest {
         @Language("yml")
         private final String sourceYaml = """
-          quarkus:
-            hibernate-search-orm:
-              automatic-indexing:
-                synchronization:
-                  strategy: read-sync
-              unitname:
-                automatic-indexing:
-                  synchronization:
-                    strategy: read-sync
-          '%dev':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: sync
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: sync
-          '%staging,prod':
-            quarkus:
-              hibernate-search-orm:
-                automatic-indexing:
-                  synchronization:
-                    strategy: async
-                unitname:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: async
-          """;
+                quarkus:
+                  hibernate-search-orm:
+                    automatic-indexing:
+                      synchronization:
+                        strategy: read-sync
+                    unitname:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: read-sync
+                '%dev':
+                  quarkus:
+                    hibernate-search-orm:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: sync
+                      unitname:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: sync
+                '%staging,prod':
+                  quarkus:
+                    hibernate-search-orm:
+                      automatic-indexing:
+                        synchronization:
+                          strategy: async
+                      unitname:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: async
+                """;
 
         @Test
         void noChangesIfKeyNotFound() {
             rewriteRun(
-              spec -> spec.recipe(new ChangeQuarkusPropertyValue(
-                "quarkus\\.foo",
-                "bar",
-                null, null, null, null)),
-              yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new ChangeQuarkusPropertyValue(
+                            "quarkus\\.foo",
+                            "bar",
+                            null, null, null, null)),
+                    yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void noChangesIfValueNotFound() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                "foo", null, null, null)),
-              yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            "foo", null, null, null)),
+                    yaml(sourceYaml, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
@@ -184,95 +184,95 @@ class DeleteQuarkusPropertyTest implements RewriteTest {
         void deleteValueOnDefaultProfileOnly() {
             @Language("yml")
             var after = """
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: sync
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: sync
-              '%staging,prod':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: async
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: async
-              """;
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: sync
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: sync
+                    '%staging,prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: async
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, false, null)),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, false, null)),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void deleteValueOnlyOnSpecificProfile() {
             @Language("yml") var after = """
-              quarkus:
-                hibernate-search-orm:
-                  automatic-indexing:
-                    synchronization:
-                      strategy: read-sync
-                  unitname:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: read-sync
-              '%dev':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: sync
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: sync
-              '%prod':
-                quarkus:
-                  hibernate-search-orm:
-                    automatic-indexing:
-                      synchronization:
-                        strategy: async
-                    unitname:
-                      automatic-indexing:
-                        synchronization:
-                          strategy: async
-              """;
+                    quarkus:
+                      hibernate-search-orm:
+                        automatic-indexing:
+                          synchronization:
+                            strategy: read-sync
+                        unitname:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: read-sync
+                    '%dev':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: sync
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: sync
+                    '%prod':
+                      quarkus:
+                        hibernate-search-orm:
+                          automatic-indexing:
+                            synchronization:
+                              strategy: async
+                          unitname:
+                            automatic-indexing:
+                              synchronization:
+                                strategy: async
+                    """;
 
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, "staging", false, null)),
-              yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, "staging", false, null)),
+                    yaml(sourceYaml, after, spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void deleteValueOnAllProfiles() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, true, null)),
-              yaml(sourceYaml, "", spec -> spec.path("src/main/resources/application.yaml"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, true, null)),
+                    yaml(sourceYaml, "", spec -> spec.path("src/main/resources/application.yaml"))
             );
         }
 
         @Test
         void deleteValueOnCustomPath() {
             rewriteRun(
-              spec -> spec.recipe(new DeleteQuarkusProperty(
-                "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
-                null, null, true, List.of("**/custom.{properties,yaml,yml}"))),
-              yaml(sourceYaml, "", spec -> spec.path("src/main/resources/custom.yaml"))
+                    spec -> spec.recipe(new DeleteQuarkusProperty(
+                            "quarkus\\.hibernate-search-orm(\\..*)?\\.automatic-indexing\\.synchronization\\.strategy",
+                            null, null, true, List.of("**/custom.{properties,yaml,yml}"))),
+                    yaml(sourceYaml, "", spec -> spec.path("src/main/resources/custom.yaml"))
             );
         }
     }

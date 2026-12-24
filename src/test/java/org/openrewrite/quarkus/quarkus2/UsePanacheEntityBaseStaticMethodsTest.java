@@ -29,63 +29,63 @@ class UsePanacheEntityBaseStaticMethodsTest implements RewriteTest {
     @Override
     public void defaults(RecipeSpec spec) {
         spec.parser(JavaParser.fromJavaVersion()
-            .logCompilationWarningsAndErrors(true)
-            .classpathFromResources(new InMemoryExecutionContext(),
-                "quarkus-hibernate-orm-panache-1",
-                "quarkus-hibernate-orm-panache-common-1",
-                "jakarta.persistence-api-2")
-            .dependsOn(
-              """
-                package org.openrewrite.example;
+                .logCompilationWarningsAndErrors(true)
+                .classpathFromResources(new InMemoryExecutionContext(),
+                        "quarkus-hibernate-orm-panache-1",
+                        "quarkus-hibernate-orm-panache-common-1",
+                        "jakarta.persistence-api-2")
+                .dependsOn(
+                        """
+                                package org.openrewrite.example;
 
-                import io.quarkus.hibernate.orm.panache.PanacheEntity;
+                                import io.quarkus.hibernate.orm.panache.PanacheEntity;
 
-                /**
-                * PanacheEntity extends PanacheEntityBase, where getEntityManager() and flush() are defined.
-                * This is just a more realistic use-case.
-                */
-                class Person extends PanacheEntity {
-                }
-                """
-            )
-          )
-          .recipe(new UsePanacheEntityBaseStaticMethods());
+                                /**
+                                * PanacheEntity extends PanacheEntityBase, where getEntityManager() and flush() are defined.
+                                * This is just a more realistic use-case.
+                                */
+                                class Person extends PanacheEntity {
+                                }
+                                """
+                )
+        )
+        .recipe(new UsePanacheEntityBaseStaticMethods());
     }
 
     @DocumentExample
     @Test
     void useStaticMethods() {
         rewriteRun(
-          // the classpath has Quarkus 1's Panache, whose getEntityManager() and flush() aren't static yet
-          spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().parserTypedTrees(false).build()),
-          java(
-            """
-              package org.openrewrite.example;
+                // the classpath has Quarkus 1's Panache, whose getEntityManager() and flush() aren't static yet
+                spec -> spec.recipeQualityValidation(RecipeQualityValidation.builder().parserTypedTrees(false).build()),
+                java(
+                        """
+                                package org.openrewrite.example;
 
-              import org.openrewrite.example.Person;
+                                import org.openrewrite.example.Person;
 
-              class Test {
-                  {
-                      Person p = new Person();
-                      p.getEntityManager();
-                      p.flush();
-                  }
-              }
-              """,
-            """
-              package org.openrewrite.example;
+                                class Test {
+                                    {
+                                        Person p = new Person();
+                                        p.getEntityManager();
+                                        p.flush();
+                                    }
+                                }
+                                """,
+                        """
+                                package org.openrewrite.example;
 
-              import org.openrewrite.example.Person;
+                                import org.openrewrite.example.Person;
 
-              class Test {
-                  {
-                      Person p = new Person();
-                      Person.getEntityManager();
-                      Person.flush();
-                  }
-              }
-              """
-          )
+                                class Test {
+                                    {
+                                        Person p = new Person();
+                                        Person.getEntityManager();
+                                        Person.flush();
+                                    }
+                                }
+                                """
+                )
         );
     }
 }

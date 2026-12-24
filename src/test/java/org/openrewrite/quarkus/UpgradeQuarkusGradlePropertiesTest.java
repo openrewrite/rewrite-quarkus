@@ -35,56 +35,56 @@ class UpgradeQuarkusGradlePropertiesTest implements RewriteTest {
     @Test
     void upgradeQuarkusProjectTemplateProperties() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              quarkusPluginId=io.quarkus
-              quarkusPluginVersion=3.15.1
-              quarkusPlatformGroupId=io.quarkus.platform
-              quarkusPlatformArtifactId=quarkus-bom
-              quarkusPlatformVersion=3.15.1
-              """,
-            spec -> spec.path("gradle.properties").after(after -> assertThat(after)
-              .containsPattern("(?ms)quarkusPluginVersion=(3\\.20\\.\\d+(\\.\\d+)?)$.*quarkusPlatformVersion=\\1$")
-              .contains("quarkusPlatformGroupId=io.quarkus.platform")
-              .actual())
-          )
+                //language=properties
+                properties(
+                        """
+                                quarkusPluginId=io.quarkus
+                                quarkusPluginVersion=3.15.1
+                                quarkusPlatformGroupId=io.quarkus.platform
+                                quarkusPlatformArtifactId=quarkus-bom
+                                quarkusPlatformVersion=3.15.1
+                                """,
+                        spec -> spec.path("gradle.properties").after(after -> assertThat(after)
+                                .containsPattern("(?ms)quarkusPluginVersion=(3\\.20\\.\\d+(\\.\\d+)?)$.*quarkusPlatformVersion=\\1$")
+                                .contains("quarkusPlatformGroupId=io.quarkus.platform")
+                                .actual())
+                )
         );
     }
 
     @Test
     void lookUpTheNamedPlatformBom() {
         rewriteRun(
-          //language=properties
-          properties(
-            """
-              quarkusPlatformGroupId=io.quarkus
-              quarkusPlatformArtifactId=quarkus-bom
-              quarkusPlatformVersion=3.15.1
-              """,
-            spec -> spec.path("gradle.properties").after(after -> assertThat(after)
-              .containsPattern("quarkusPlatformVersion=3\\.20\\.\\d+(\\.\\d+)?$")
-              .actual())
-          )
+                //language=properties
+                properties(
+                        """
+                                quarkusPlatformGroupId=io.quarkus
+                                quarkusPlatformArtifactId=quarkus-bom
+                                quarkusPlatformVersion=3.15.1
+                                """,
+                        spec -> spec.path("gradle.properties").after(after -> assertThat(after)
+                                .containsPattern("quarkusPlatformVersion=3\\.20\\.\\d+(\\.\\d+)?$")
+                                .actual())
+                )
         );
     }
 
     @Test
     void upgradePluginVersionBehindPlatformVersion() {
         rewriteRun(
-          spec -> spec.recipe(new UpgradeQuarkusGradleProperties("3.20.0")),
-          //language=properties
-          properties(
-            """
-              quarkusPluginVersion=3.15.1
-              quarkusPlatformVersion=3.20.0
-              """,
-            """
-              quarkusPluginVersion=3.20.0
-              quarkusPlatformVersion=3.20.0
-              """,
-            spec -> spec.path("gradle.properties")
-          )
+                spec -> spec.recipe(new UpgradeQuarkusGradleProperties("3.20.0")),
+                //language=properties
+                properties(
+                        """
+                                quarkusPluginVersion=3.15.1
+                                quarkusPlatformVersion=3.20.0
+                                """,
+                        """
+                                quarkusPluginVersion=3.20.0
+                                quarkusPlatformVersion=3.20.0
+                                """,
+                        spec -> spec.path("gradle.properties")
+                )
         );
     }
 
@@ -94,40 +94,40 @@ class UpgradeQuarkusGradlePropertiesTest implements RewriteTest {
         @Test
         void doNotDowngrade() {
             rewriteRun(
-              //language=properties
-              properties(
-                """
-                  quarkusPluginVersion=3.21.0
-                  quarkusPlatformVersion=3.21.0
-                  """,
-                spec -> spec.path("gradle.properties")
-              )
+                    //language=properties
+                    properties(
+                            """
+                                    quarkusPluginVersion=3.21.0
+                                    quarkusPlatformVersion=3.21.0
+                                    """,
+                            spec -> spec.path("gradle.properties")
+                    )
             );
         }
 
         @Test
         void onlyGradleProperties() {
             rewriteRun(
-              //language=properties
-              properties(
-                """
-                  quarkusPlatformVersion=3.15.1
-                  """,
-                spec -> spec.path("src/main/resources/application.properties")
-              )
+                    //language=properties
+                    properties(
+                            """
+                                    quarkusPlatformVersion=3.15.1
+                                    """,
+                            spec -> spec.path("src/main/resources/application.properties")
+                    )
             );
         }
 
         @Test
         void noQuarkusVersions() {
             rewriteRun(
-              //language=properties
-              properties(
-                """
-                  org.gradle.caching=true
-                  """,
-                spec -> spec.path("gradle.properties")
-              )
+                    //language=properties
+                    properties(
+                            """
+                                    org.gradle.caching=true
+                                    """,
+                            spec -> spec.path("gradle.properties")
+                    )
             );
         }
     }
